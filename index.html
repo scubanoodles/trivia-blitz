@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Trivia Blitz — 10,000+ Questions Challenge</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131a2c;
+      --surface-2: #1c2640;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #26324d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #172038 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+    }
+
+    /* Ad Slot Containers */
+    .ad-banner {
+      width: 100%;
+      max-width: 728px;
+      min-height: 60px;
+      background: rgba(19, 26, 44, 0.85);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 6px;
+      margin: 4px auto;
+      overflow: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      margin: 8px auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #818cf8, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stats-pill {
+      display: flex;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .pill {
+      background: var(--surface-2);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .pill span {
+      color: var(--accent);
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    p.sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .btn-reward {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0b0f19;
+      margin-top: 10px;
+    }
+
+    /* Quiz UI */
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .timer-bar-wrap {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--success), var(--accent));
+      transition: width 0.25s linear;
+    }
+
+    .question-box {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 18px;
+      min-height: 64px;
+    }
+
+    .options-grid {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #233052;
+    }
+
+    .option-btn.correct {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--success);
+      color: #6ee7b7;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .lifelines {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .lifeline-btn {
+      padding: 9px 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .lifeline-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 17, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 480px;
+      width: 100%;
+      padding: 22px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-card h2 {
+      margin-bottom: 10px;
+      font-size: 1.3rem;
+    }
+
+    .modal-card p, .modal-card li {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .modal-card ul {
+      padding-left: 18px;
+      margin-bottom: 12px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    footer button {
+      background: none;
+      border: none;
+      color: #818cf8;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 0.78rem;
+      margin: 0 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BANNER AD SLOT -->
+  <div id="ad-slot-top" class="ad-banner">
+    <span>AD SLOT (728x90 / 320x50) — Paste Banner Tag in AD_CONFIG</span>
+  </div>
+
+  <main class="app-container">
+    <header>
+      <div class="brand">TRIVIA BLITZ</div>
+      <div class="stats-pill">
+        <div class="pill">Score: <span id="hud-score">0</span></div>
+        <div class="pill">Streak: <span id="hud-streak">0</span>x</div>
+        <div class="pill">Best: <span id="hud-best">0</span></div>
+      </div>
+    </header>
+
+    <!-- START SCREEN -->
+    <section id="screen-start" class="screen active">
+      <h1>10,000+ Questions Trivia Challenge</h1>
+      <p class="sub">Test your knowledge across thousands of live questions, build up to a 5x streak multiplier, and climb the leaderboard.</p>
+
+      <label for="select-category">Category</label>
+      <select id="select-category">
+        <option value="">All Categories (10,000+ Mix)</option>
+        <option value="9">General Knowledge</option>
+        <option value="17">Science & Nature</option>
+        <option value="23">History</option>
+        <option value="22">Geography</option>
+        <option value="11">Film & Pop Culture</option>
+        <option value="21">Sports</option>
+        <option value="18">Computers & Tech</option>
+      </select>
+
+      <label for="select-difficulty">Difficulty & Points Multiplier</label>
+      <select id="select-difficulty">
+        <option value="easy">Easy (100 pts / question)</option>
+        <option value="medium" selected>Medium (200 pts / question)</option>
+        <option value="hard">Hard (350 pts / question)</option>
+      </select>
+
+      <button class="btn" id="btn-start">Start Trivia Run</button>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="screen-quiz" class="screen">
+      <div class="quiz-meta">
+        <span id="q-category">Category</span>
+        <span>Question <strong id="q-number">1</strong></span>
+        <span>Time: <strong id="q-timer">15</strong>s</span>
+      </div>
+
+      <div class="timer-bar-wrap">
+        <div id="timer-bar" class="timer-bar"></div>
+      </div>
+
+      <div id="question-text" class="question-box">Loading question...</div>
+
+      <div id="options-container" class="options-grid"></div>
+
+      <div class="lifelines">
+        <button class="lifeline-btn" id="life-5050">50 / 50</button>
+        <button class="lifeline-btn" id="life-time">+15s Time</button>
+        <button class="lifeline-btn" id="life-skip">Skip</button>
+      </div>
+    </section>
+
+    <!-- GAME OVER / REVIVE SCREEN -->
+    <section id="screen-gameover" class="screen">
+      <h1>Run Finished!</h1>
+      <p class="sub" id="gameover-reason">You missed a question.</p>
+
+      <div class="pill" style="display:inline-block; margin-bottom:16px; font-size:1rem;">
+        Final Score: <span id="final-score">0</span>
+      </div>
+
+      <button class="btn btn-reward" id="btn-revive">Watch Ad to Revive & Keep Streak</button>
+      <button class="btn" id="btn-restart" style="margin-top:10px;">Play Again</button>
+      <button class="btn btn-secondary" id="btn-home">Change Category</button>
+    </section>
+  </main>
+
+  <!-- BOTTOM BANNER AD SLOT -->
+  <div id="ad-slot-bottom" class="ad-banner">
+    <span>AD SLOT (320x50 Sticky/Footer) — Paste Banner Tag in AD_CONFIG</span>
+  </div>
+
+  <footer>
+    <span>&copy; 2026 Trivia Blitz</span>
+    <button id="btn-open-privacy">Privacy Policy</button>
+    <button id="btn-open-guide">Owner Ad Setup</button>
+  </footer>
+
+  <!-- INTERSTITIAL / REWARDED AD MODAL -->
+  <div id="modal-ad" class="modal-backdrop">
+    <div class="modal-card" style="text-align:center;">
+      <h2 id="ad-modal-title">Sponsored Break</h2>
+      <p id="ad-modal-desc">Your ad network interstitial or rewarded video will display inside this container.</p>
+      <div id="ad-interstitial-slot" class="ad-banner" style="min-height:220px; margin:14px 0;">
+        <span>INTERSTITIAL / REWARDED AD CONTAINER (300x250)</span>
+      </div>
+      <button class="btn" id="btn-close-ad" disabled>Continue in 3s...</button>
+    </div>
+  </div>
+
+  <!-- PRIVACY POLICY MODAL (REQUIRED FOR ADSENSE / AD NETWORKS) -->
+  <div id="modal-privacy" class="modal-backdrop">
+    <div class="modal-card">
+      <h2>Privacy Policy</h2>
+      <p><strong>Effective Date:</strong> 2026</p>
+      <p>Trivia Blitz respects your privacy. This game stores your high scores locally on your device using browser storage and fetches trivia questions from the Open Trivia Database API.</p>
+      <ul>
+        <li><strong>Advertising & Cookies:</strong> Third-party ad partners (such as Google AdSense, Adsterra, or Monetag) may use cookies or device identifiers to serve relevant advertisements and measure ad performance.</li>
+        <li><strong>Data Collection:</strong> We do not sell personal information. You can clear your local game data anytime via your browser settings.</li>
+      </ul>
+      <button class="btn" id="btn-close-privacy">Close</button>
+    </div>
+  </div>
+
+  <!-- OWNER SETUP GUIDE MODAL -->
+  <div id="modal-guide" class="modal-backdrop">
+    <div class="modal-card">
+      <h2>Owner Ad & Publishing Guide</h2>
+      <ul>
+        <li><strong>1. Free Hosting:</strong> Upload this file as <code>index.html</code> to GitHub Pages or Cloudflare Pages for free HTTPS hosting.</li>
+        <li><strong>2. Insert Ad Code:</strong> Open this file, find <code>const AD_CONFIG</code> in the script, and paste your ad network banner/interstitial HTML or script snippets.</li>
+        <li><strong>3. High-RPM Placements:</strong> Banner ads load at the top and bottom, an interstitial triggers every 5 questions, and players can watch a rewarded ad to revive.</li>
+      </ul>
+      <button class="btn" id="btn-close-guide">Got It</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * AD_CONFIG: PASTE YOUR AD NETWORK TAGS HERE (AdSense, Adsterra, Monetag)
+     * =========================================================================
+     */
+    const AD_CONFIG = {
+      enabled: true,
+      interstitialEveryNQuestions: 5,
+      // Paste your HTML/script tag strings inside the backticks below:
+      topBannerHTML: ``,
+      bottomBannerHTML: ``,
+      interstitialHTML: ``
+    };
+
+    /**
+     * Centralized AdManager
+     */
+    const AdManager = {
+      init() {
+        if (!AD_CONFIG.enabled) return;
+        if (AD_CONFIG.topBannerHTML.trim()) {
+          document.getElementById("ad-slot-top").innerHTML = AD_CONFIG.topBannerHTML;
+        }
+        if (AD_CONFIG.bottomBannerHTML.trim()) {
+          document.getElementById("ad-slot-bottom").innerHTML = AD_CONFIG.bottomBannerHTML;
+        }
+      },
+
+      showAdModal({ title, description, seconds = 3, onComplete }) {
+        const modal = document.getElementById("modal-ad");
+        const titleEl = document.getElementById("ad-modal-title");
+        const descEl = document.getElementById("ad-modal-desc");
+        const slotEl = document.getElementById("ad-interstitial-slot");
+        const closeBtn = document.getElementById("btn-close-ad");
+
+        titleEl.textContent = title;
+        descEl.textContent = description;
+
+        if (AD_CONFIG.interstitialHTML.trim()) {
+          slotEl.innerHTML = AD_CONFIG.interstitialHTML;
+        }
+
+        modal.classList.add("active");
+        let remaining = seconds;
+        closeBtn.disabled = true;
+        closeBtn.textContent = `Continue in ${remaining}s...`;
+
+        const interval = setInterval(() => {
+          remaining -= 1;
+          if (remaining > 0) {
+            closeBtn.textContent = `Continue in ${remaining}s...`;
+          } else {
+            clearInterval(interval);
+            closeBtn.disabled = false;
+            closeBtn.textContent = "Continue Game";
+          }
+        }, 1000);
+
+        closeBtn.onclick = () => {
+          clearInterval(interval);
+          modal.classList.remove("active");
+          if (typeof onComplete === "function") onComplete();
+        };
+      }
+    };
+
+    /**
+     * Built-in Fallback Question Bank (Instant load + offline resilience)
+     */
+    const FALLBACK_QUESTIONS = [
+      { category: "Science & Nature", question: "What planet in our solar system has the most moons?", correct: "Saturn", incorrect: ["Jupiter", "Uranus", "Neptune"] },
+      { category: "Geography", question: "Which river is the longest in the world?", correct: "Nile", incorrect: ["Amazon", "Yangtze", "Mississippi"] },
+      { category: "History", question: "In what year did the first human land on the Moon?", correct: "1969", incorrect: ["1965", "1971", "1967"] },
+      { category: "Computers & Tech", question: "What does HTTP stand for?", correct: "HyperText Transfer Protocol", incorrect: ["High Transfer Text Process", "Hyperlink Transmission Type Protocol", "Host Transfer Terminal Protocol"] },
+      { category: "General Knowledge", question: "Which element has the chemical symbol 'Au'?", correct: "Gold", incorrect: ["Silver", "Argon", "Aluminum"] },
+      { category: "Sports", question: "How many players are on the field for one soccer team during a standard match?", correct: "11", incorrect: ["10", "12", "9"] },
+      { category: "Film & Pop Culture", question: "Which movie won the first Academy Award for Best Picture?", correct: "Wings", incorrect: ["Sunrise", "The Jazz Singer", "Metropolis"] },
+      { category: "Science & Nature", question: "What is the hardest natural substance on Earth?", correct: "Diamond", incorrect: ["Quartz", "Titanium", "Obsidian"] }
+    ];
+
+    /**
+     * Game State & Engine
+     */
+    const state = {
+      score: 0,
+      streak: 0,
+      bestScore: Number(localStorage.getItem("tb_best_score") || 0),
+      questionCount: 0,
+      category: "",
+      difficulty: "medium",
+      token: "",
+      queue: [],
+      currentQuestion: null,
+      timer: 15,
+      timerId: null,
+      canRevive: true,
+      lifelines: { fifty: true, time: true, skip: true }
+    };
+
+    // Web Audio Sound Synthesizer (Zero external audio files needed)
+    const SoundFX = {
+      ctx: null,
+      play(freq, type = "sine", duration = 0.15) {
+        try {
+          if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      },
+      correct() { this.play(587.33, "triangle", 0.12); setTimeout(() => this.play(880, "triangle", 0.2), 90); },
+      wrong() { this.play(180, "sawtooth", 0.32); }
+    };
+
+    function decodeHTML(html) {
+      const txt = document.createElement("textarea");
+      txt.innerHTML = html;
+      return txt.value;
+    }
+
+    function updateHUD() {
+      document.getElementById("hud-score").textContent = state.score;
+      document.getElementById("hud-streak").textContent = Math.min(5, Math.max(1, state.streak || 1));
+      if (state.score > state.bestScore) {
+        state.bestScore = state.score;
+        localStorage.setItem("tb_best_score", String(state.bestScore));
+      }
+      document.getElementById("hud-best").textContent = state.bestScore;
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    async function ensureSessionToken() {
+      if (state.token) return;
+      try {
+        const res = await fetch("https://opentdb.com/api_token.php?command=request");
+        const data = await res.json();
+        if (data.response_code === 0) state.token = data.token;
+      } catch (e) {}
+    }
+
+    async function fetchMoreQuestions() {
+      await ensureSessionToken();
+      let url = `https://opentdb.com/api.php?amount=15&type=multiple`;
+      if (state.category) url += `&category=${state.category}`;
+      if (state.difficulty) url += `&difficulty=${state.difficulty}`;
+      if (state.token) url += `&token=${state.token}`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.response_code === 0 && Array.isArray(data.results)) {
+          const formatted = data.results.map(item => ({
+            category: decodeHTML(item.category),
+            question: decodeHTML(item.question),
+            correct: decodeHTML(item.correct_answer),
+            incorrect: item.incorrect_answers.map(decodeHTML)
+          }));
+          state.queue.push(...formatted);
+          return;
+        }
+      } catch (e) {}
+
+      // Fallback if API rate-limits or offline
+      const shuffledFallback = [...FALLBACK_QUESTIONS].sort(() => Math.random() - 0.5);
+      state.queue.push(...shuffledFallback);
+    }
+
+    async function startNewGame() {
+      state.score = 0;
+      state.streak = 0;
+      state.questionCount = 0;
+      state.canRevive = true;
+      state.lifelines = { fifty: true, time: true, skip: true };
+      state.category = document.getElementById("select-category").value;
+      state.difficulty = document.getElementById("select-difficulty").value;
+      state.queue = [];
+
+      updateLifelineButtons();
+      updateHUD();
+      showScreen("screen-quiz");
+      document.getElementById("question-text").textContent = "Loading questions...";
+      document.getElementById("options-container").innerHTML = "";
+
+      await fetchMoreQuestions();
+      nextQuestion();
+    }
+
+    function updateLifelineButtons() {
+      document.getElementById("life-5050").disabled = !state.lifelines.fifty;
+      document.getElementById("life-time").disabled = !state.lifelines.time;
+      document.getElementById("life-skip").disabled = !state.lifelines.skip;
+    }
+
+    async function nextQuestion() {
+      clearInterval(state.timerId);
+
+      // Show Interstitial Ad every N questions
+      if (state.questionCount > 0 && state.questionCount % AD_CONFIG.interstitialEveryNQuestions === 0) {
+        AdManager.showAdModal({
+          title: "Quick Break",
+          description: "Your next question is ready right after this short sponsor message.",
+          seconds: 3,
+          onComplete: () => loadQuestionUI()
+        });
+      } else {
+        loadQuestionUI();
+      }
+    }
+
+    async function loadQuestionUI() {
+      if (state.queue.length < 4) {
+        await fetchMoreQuestions();
+      }
+
+      const q = state.queue.shift();
+      state.currentQuestion = q;
+      state.questionCount += 1;
+
+      document.getElementById("q-category").textContent = q.category;
+      document.getElementById("q-number").textContent = state.questionCount;
+      document.getElementById("question-text").textContent = q.question;
+
+      const options = [q.correct, ...q.incorrect].sort(() => Math.random() - 0.5);
+      const container = document.getElementById("options-container");
+      container.innerHTML = "";
+
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => handleAnswer(btn, opt === q.correct);
+        container.appendChild(btn);
+      });
+
+      startTimer(15);
+    }
+
+    function startTimer(seconds) {
+      clearInterval(state.timerId);
+      state.timer = seconds;
+      const timerEl = document.getElementById("q-timer");
+      const barEl = document.getElementById("timer-bar");
+      timerEl.textContent = state.timer;
+      barEl.style.width = "100%";
+
+      state.timerId = setInterval(() => {
+        state.timer -= 1;
+        timerEl.textContent = Math.max(0, state.timer);
+        barEl.style.width = `${Math.max(0, (state.timer / 15) * 100)}%`;
+
+        if (state.timer <= 0) {
+          clearInterval(state.timerId);
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function handleAnswer(selectedBtn, isCorrect) {
+      clearInterval(state.timerId);
+      const buttons = document.querySelectorAll(".option-btn");
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.textContent === state.currentQuestion.correct) {
+          b.classList.add("correct");
+        }
+      });
+
+      if (isCorrect) {
+        SoundFX.correct();
+        selectedBtn.classList.add("correct");
+        state.streak += 1;
+        const basePts = state.difficulty === "hard" ? 350 : state.difficulty === "medium" ? 200 : 100;
+        const mult = Math.min(5, state.streak);
+        state.score += basePts * mult;
+        updateHUD();
+        setTimeout(() => nextQuestion(), 950);
+      } else {
+        SoundFX.wrong();
+        selectedBtn.classList.add("wrong");
+        setTimeout(() => triggerGameOver("Wrong answer!"), 950);
+      }
+    }
+
+    function handleTimeout() {
+      SoundFX.wrong();
+      document.querySelectorAll(".option-btn").forEach(b => {
+        b.disabled = true;
+        if (b.textContent === state.currentQuestion.correct) b.classList.add("correct");
+      });
+      setTimeout(() => triggerGameOver("Time ran out!"), 950);
+    }
+
+    function triggerGameOver(reason) {
+      document.getElementById("gameover-reason").textContent = reason;
+      document.getElementById("final-score").textContent = state.score;
+      const reviveBtn = document.getElementById("btn-revive");
+      reviveBtn.style.display = state.canRevive ? "block" : "none";
+      showScreen("screen-gameover");
+    }
+
+    // Lifelines
+    document.getElementById("life-5050").onclick = () => {
+      if (!state.lifelines.fifty) return;
+      state.lifelines.fifty = false;
+      updateLifelineButtons();
+      const wrongBtns = [...document.querySelectorAll(".option-btn")].filter(
+        b => b.textContent !== state.currentQuestion.correct
+      );
+      wrongBtns.sort(() => Math.random() - 0.5).slice(0, 2).forEach(b => {
+        b.disabled = true;
+        b.style.opacity = "0.25";
+      });
+    };
+
+    document.getElementById("life-time").onclick = () => {
+      if (!state.lifelines.time) return;
+      state.lifelines.time = false;
+      updateLifelineButtons();
+      startTimer(state.timer + 15);
+    };
+
+    document.getElementById("life-skip").onclick = () => {
+      if (!state.lifelines.skip) return;
+      state.lifelines.skip = false;
+      updateLifelineButtons();
+      clearInterval(state.timerId);
+      loadQuestionUI();
+    };
+
+    // Navigation & Modals
+    document.getElementById("btn-start").onclick = startNewGame;
+    document.getElementById("btn-restart").onclick = startNewGame;
+    document.getElementById("btn-home").onclick = () => showScreen("screen-start");
+
+    document.getElementById("btn-revive").onclick = () => {
+      state.canRevive = false;
+      AdManager.showAdModal({
+        title: "Rewarded Revive",
+        description: "Watch this sponsor message to revive your run and keep your score!",
+        seconds: 4,
+        onComplete: () => {
+          showScreen("screen-quiz");
+          loadQuestionUI();
+        }
+      });
+    };
+
+    document.getElementById("btn-open-privacy").onclick = () => document.getElementById("modal-privacy").classList.add("active");
+    document.getElementById("btn-close-privacy").onclick = () => document.getElementById("modal-privacy").classList.remove("active");
+    document.getElementById("btn-open-guide").onclick = () => document.getElementById("modal-guide").classList.add("active");
+    document.getElementById("btn-close-guide").onclick = () => document.getElementById("modal-guide").classList.remove("active");
+
+    // Initialize
+    updateHUD();
+    AdManager.init();
+  </script>
+</body>
+</html>
